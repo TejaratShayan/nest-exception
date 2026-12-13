@@ -32,14 +32,14 @@ describe('IsBusinessNationalCodeAdapter', () => {
     expect(adapter.type).toBe(ValidatorType.IS_BUSINESS_NATIONAL_CODE);
   });
 
-  it.each<[unknown]>([['10100001235'], ['14000123453']])(
+  it.each<[unknown]>([['00000000013'], ['00000000028']])(
     'accepts %p',
     async (value) => {
       expect(await check(options, value)).toEqual([]);
     },
   );
 
-  it.each<[unknown]>([['10100001234'], ['1234567891'], ['']])(
+  it.each<[unknown]>([['00000000033'], ['0000000043'], ['']])(
     'rejects %p with devKey and message',
     async (value) => {
       const errors = await check(options, value);
@@ -55,7 +55,7 @@ describe('IsBusinessNationalCodeAdapter', () => {
   );
 
   it('uses customMessage instead of the default message', async () => {
-    const errors = await check(options, '10100001234', {
+    const errors = await check(options, '00000000033', {
       ...context,
       customMessage: 'پیام سفارشی',
     });

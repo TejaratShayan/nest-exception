@@ -9,12 +9,12 @@
  *
  * @example
  * const docs: OperationErrorDocs = {
- *   codes: { ENC_1001: { status: 404, message: 'مصوبه یافت نشد' } },
+ *   codes: { DOC_1001: { status: 404, message: 'سند یافت نشد' } },
  *   rest: {
  *     'OrderController.cancelOrder': {
  *       method: 'POST',
  *       path: 'order/cancel-order',
- *       codes: ['ENC_1001'],
+ *       codes: ['DOC_1001'],
  *     },
  *   },
  *   graphql: {},
@@ -33,7 +33,7 @@ export interface OperationErrorDocs {
  * What a caller gets back for one devKey.
  *
  * @example
- * const code: OperationErrorCode = { status: 404, message: 'مصوبه یافت نشد' };
+ * const code: OperationErrorCode = { status: 404, message: 'سند یافت نشد' };
  */
 export interface OperationErrorCode {
   /**
@@ -52,7 +52,7 @@ export interface OperationErrorCode {
  * const route: RestOperationErrors = {
  *   method: 'POST',
  *   path: 'order/cancel-order',
- *   codes: ['ENC_1001', 'VLD_ENC_1001'],
+ *   codes: ['DOC_1001', 'VLD_DOC_1001'],
  * };
  */
 export interface RestOperationErrors {
@@ -71,7 +71,7 @@ export interface RestOperationErrors {
  * const operation: GraphqlOperationErrors = {
  *   type: 'Mutation',
  *   handler: 'AccessRuleResolver.gateway_createAccessRule',
- *   codes: ['CHR_1001'],
+ *   codes: ['RULE_1001'],
  * };
  */
 export interface GraphqlOperationErrors {

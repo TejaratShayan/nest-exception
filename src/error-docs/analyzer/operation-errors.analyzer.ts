@@ -18,7 +18,7 @@
  *
  * A devKey is collected wherever the followed code names it: a member of an `*ErrorCode` enum, a
  * string literal that is a known devKey, or the value of a `devKey:` property (a lookup into a
- * constant table such as `CORE_APP_CONTRACT_CODE[app]` counts every value in the table).
+ * constant table such as `RESOURCE_ERROR_CODES[app]` counts every value in the table).
  *
  * The list is an over-approximation by design: a branch that never runs for this route still
  * counts, and so does every implementation of a port the route calls. It never misses a devKey the
@@ -27,7 +27,7 @@
  * @example
  * const docs = analyzeOperationErrors();
  * docs.rest['OrderController.cancelOrder'].codes;
- * // ['COMMON_1001', 'ENC_1001', 'ENC_1002', ..., 'VLD_ENC_1001']
+ * // ['COMMON_1001', 'DOC_1001', 'DOC_1002', ..., 'VLD_DOC_1001']
  */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -471,9 +471,9 @@ export class OperationErrorAnalyzer {
   }
 
   /**
-   * `devKey: CORE_APP_CONTRACT_CODE[app]`: a table with one devKey per member of an enum. Each of
-   * its devKeys is remembered with its key, so a route lists `CO_ENC_1004` only when it reaches
-   * code that names `CoreApp.ENACTMENT`, not the devKey of every core app.
+   * `devKey: RESOURCE_ERROR_CODES[app]`: a table with one devKey per member of an enum. Each of
+   * its devKeys is remembered with its key, so a route lists `RES_DOC_1004` only when it reaches
+   * code that names `ResourceKind.DOCUMENT`, not the devKey of every core app.
    */
   private indexKeyedTable(lookup: ts.ElementAccessExpression): void {
     const table = this.constantInitializer(lookup.expression);
@@ -1456,7 +1456,7 @@ function sortRecord<T>(record: Record<string, T>): Record<string, T> {
  *
  * @example
  * const docs = analyzeOperationErrors();
- * docs.graphql.gateway_createAccessRule.codes; // ['CHR_1001', ...]
+ * docs.graphql.gateway_createAccessRule.codes; // ['RULE_1001', ...]
  */
 export function analyzeOperationErrors(
   projectRoot: string = PROJECT_ROOT,

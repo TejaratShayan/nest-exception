@@ -9,20 +9,20 @@ import { makeOperationErrorDocs } from './helpers';
 describe('operationErrorRows', () => {
   it('sorts by status, unfixed status last, then by devKey', () => {
     const rows = operationErrorRows(
-      ['COMMON_1001', 'ENC_1003', 'VLD_ENC_1001', 'ENC_1001'],
+      ['COMMON_1001', 'DOC_1003', 'VLD_DOC_1001', 'DOC_1001'],
       makeOperationErrorDocs(),
     );
 
     expect(rows.map((row) => row.code)).toEqual([
-      'VLD_ENC_1001',
-      'ENC_1001',
-      'ENC_1003',
+      'VLD_DOC_1001',
+      'DOC_1001',
+      'DOC_1003',
       'COMMON_1001',
     ]);
     expect(rows[1]).toEqual({
-      code: 'ENC_1001',
+      code: 'DOC_1001',
       status: 404,
-      message: 'مصوبه یافت نشد',
+      message: 'سند یافت نشد',
     });
   });
 
@@ -33,9 +33,9 @@ describe('operationErrorRows', () => {
   });
 
   it('does not change the list it is given', () => {
-    const codes = ['ENC_1003', 'ENC_1001'];
+    const codes = ['DOC_1003', 'DOC_1001'];
     operationErrorRows(codes, makeOperationErrorDocs());
-    expect(codes).toEqual(['ENC_1003', 'ENC_1001']);
+    expect(codes).toEqual(['DOC_1003', 'DOC_1001']);
   });
 });
 
@@ -45,13 +45,13 @@ describe('markdownCell', () => {
   });
 
   it('leaves plain text alone', () => {
-    expect(markdownCell('مصوبه یافت نشد')).toBe('مصوبه یافت نشد');
+    expect(markdownCell('سند یافت نشد')).toBe('سند یافت نشد');
   });
 });
 
 describe('operationErrorTable', () => {
   const rows = [
-    { code: 'ENC_1001', status: 404, message: 'مصوبه یافت نشد' },
+    { code: 'DOC_1001', status: 404, message: 'سند یافت نشد' },
     { code: 'COMMON_1001', status: null, message: '' },
   ];
 
@@ -60,7 +60,7 @@ describe('operationErrorTable', () => {
       [
         '| devKey | HTTP | message |',
         '|---|---|---|',
-        '| ENC_1001 | 404 | مصوبه یافت نشد |',
+        '| DOC_1001 | 404 | سند یافت نشد |',
         '| COMMON_1001 | - | - |',
       ].join('\n'),
     );
@@ -71,7 +71,7 @@ describe('operationErrorTable', () => {
       [
         '| devKey | message |',
         '|---|---|',
-        '| ENC_1001 | مصوبه یافت نشد |',
+        '| DOC_1001 | سند یافت نشد |',
         '| COMMON_1001 | - |',
       ].join('\n'),
     );

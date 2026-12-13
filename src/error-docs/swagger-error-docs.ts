@@ -126,8 +126,8 @@ export function restRouteForOperation(
  * @returns The example envelope.
  *
  * @example
- * errorExample({ code: 'ENC_1001', status: 404, message: 'مصوبه یافت نشد' }, '/v1/...');
- * // { from: 'SERVICE_NAME', url: '/v1/...', isSuccess: false, response: { data: { devKey: 'ENC_1001', ... } } }
+ * errorExample({ code: 'DOC_1001', status: 404, message: 'سند یافت نشد' }, '/v1/...');
+ * // { from: 'SERVICE_NAME', url: '/v1/...', isSuccess: false, response: { data: { devKey: 'DOC_1001', ... } } }
  */
 export function errorExample(
   row: OperationErrorRow,
@@ -162,7 +162,7 @@ export function errorExample(
  * @returns Responses keyed by status (`'404'`, …, `'default'`).
  *
  * @example
- * restErrorResponses(docs.rest['OrderController.cancelOrder'], docs, '/v1/{productSlug}/...');
+ * restErrorResponses(docs.rest['OrderController.cancelOrder'], docs, '/v1/{collection}/...');
  * // { '400': { description: '...', content: {...} }, '404': {...}, ... }
  */
 export function restErrorResponses(

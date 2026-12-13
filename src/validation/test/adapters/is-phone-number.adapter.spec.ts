@@ -32,7 +32,7 @@ describe('IsPhoneNumberAdapter', () => {
     expect(adapter.type).toBe(ValidatorType.IS_PHONE_NUMBER);
   });
 
-  it.each<[unknown]>([['+989121234567'], ['09121234567']])(
+  it.each<[unknown]>([['+989000000001'], ['09000000002']])(
     'accepts %p',
     async (value) => {
       expect(await check(options, value)).toEqual([]);

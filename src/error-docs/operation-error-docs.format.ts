@@ -4,7 +4,7 @@ import { OperationErrorDocs } from './operation-error-docs.types';
  * One devKey of an operation, ready to print.
  *
  * @example
- * const row: OperationErrorRow = { code: 'ENC_1001', status: 404, message: 'مصوبه یافت نشد' };
+ * const row: OperationErrorRow = { code: 'DOC_1001', status: 404, message: 'سند یافت نشد' };
  */
 export interface OperationErrorRow {
   code: string;
@@ -21,8 +21,8 @@ export interface OperationErrorRow {
  * @returns One row per devKey. A devKey missing from `docs.codes` gets `null` and an empty message.
  *
  * @example
- * operationErrorRows(['ENC_1003', 'ENC_1001'], docs);
- * // [{ code: 'ENC_1001', status: 404, ... }, { code: 'ENC_1003', status: 404, ... }]
+ * operationErrorRows(['DOC_1003', 'DOC_1001'], docs);
+ * // [{ code: 'DOC_1001', status: 404, ... }, { code: 'DOC_1003', status: 404, ... }]
  */
 export function operationErrorRows(
   codes: readonly string[],
@@ -61,8 +61,8 @@ export function markdownCell(text: string): string {
  * @returns The table, or an empty string when there are no rows.
  *
  * @example
- * operationErrorTable([{ code: 'ENC_1001', status: 404, message: 'مصوبه یافت نشد' }], true);
- * // '| devKey | HTTP | message |\n|---|---|---|\n| ENC_1001 | 404 | مصوبه یافت نشد |'
+ * operationErrorTable([{ code: 'DOC_1001', status: 404, message: 'سند یافت نشد' }], true);
+ * // '| devKey | HTTP | message |\n|---|---|---|\n| DOC_1001 | 404 | سند یافت نشد |'
  */
 export function operationErrorTable(
   rows: readonly OperationErrorRow[],

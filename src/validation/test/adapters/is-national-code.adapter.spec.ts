@@ -32,14 +32,14 @@ describe('IsNationalCodeAdapter', () => {
     expect(adapter.type).toBe(ValidatorType.IS_NATIONAL_CODE);
   });
 
-  it.each<[unknown]>([['0012345679'], ['1234567891']])(
+  it.each<[unknown]>([['0000000019'], ['0000000027']])(
     'accepts %p',
     async (value) => {
       expect(await check(options, value)).toEqual([]);
     },
   );
 
-  it.each<[unknown]>([['0012345678'], ['1111111111'], ['123']])(
+  it.each<[unknown]>([['0000000036'], ['0000000000'], ['123']])(
     'rejects %p with devKey and message',
     async (value) => {
       const errors = await check(options, value);
@@ -55,7 +55,7 @@ describe('IsNationalCodeAdapter', () => {
   );
 
   it('uses customMessage instead of the default message', async () => {
-    const errors = await check(options, '0012345678', {
+    const errors = await check(options, '0000000036', {
       ...context,
       customMessage: 'پیام سفارشی',
     });

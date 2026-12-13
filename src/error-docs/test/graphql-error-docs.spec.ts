@@ -22,7 +22,7 @@ import { makeOperationErrorDocs } from './helpers';
 const SECTION = [
   `${GRAPHQL_ERRORS_HEADING} — devKey در \`errors[0].extensions.originalError.devKey\``,
   operationErrorTable(
-    operationErrorRows(['CHR_1001', 'VLD_ENC_1001'], makeOperationErrorDocs()),
+    operationErrorRows(['RULE_1001', 'VLD_DOC_1001'], makeOperationErrorDocs()),
     true,
   ),
 ].join('\n\n');

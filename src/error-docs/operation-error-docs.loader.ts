@@ -53,7 +53,7 @@ export function emptyOperationErrorDocs(): OperationErrorDocs {
  *
  * @example
  * const docs = loadOperationErrorDocs();
- * docs.graphql.gateway_createAccessRule?.codes; // ['CHR_1001', ...]
+ * docs.graphql.gateway_createAccessRule?.codes; // ['RULE_1001', ...]
  */
 export function loadOperationErrorDocs(
   candidates: string[] = operationErrorDocsCandidates(),

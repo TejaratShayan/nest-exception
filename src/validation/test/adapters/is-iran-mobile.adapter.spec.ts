@@ -32,11 +32,11 @@ describe('IsIranMobileAdapter', () => {
     expect(adapter.type).toBe(ValidatorType.IS_IRAN_MOBILE);
   });
 
-  it.each<[unknown]>([['09121234567']])('accepts %p', async (value) => {
+  it.each<[unknown]>([['09000000001']])('accepts %p', async (value) => {
     expect(await check(options, value)).toEqual([]);
   });
 
-  it.each<[unknown]>([['9121234567'], ['0912123456'], ['+989121234567']])(
+  it.each<[unknown]>([['9000000002'], ['0900000003'], ['+989000000004']])(
     'rejects %p with devKey and message',
     async (value) => {
       const errors = await check(options, value);
@@ -52,7 +52,7 @@ describe('IsIranMobileAdapter', () => {
   );
 
   it('uses customMessage instead of the default message', async () => {
-    const errors = await check(options, '9121234567', {
+    const errors = await check(options, '9000000002', {
       ...context,
       customMessage: 'پیام سفارشی',
     });
