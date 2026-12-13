@@ -59,3 +59,8 @@ The package now exports ValidationModule, runtime validator builder, registry, f
 ## Distribution status
 
 This package is prepared for private source hosting. Registry publication and an open-source license require separate approval. The package scope is provisional.
+
+
+## Continuous integration
+
+GitHub Actions runs on pushes to main, pull requests targeting main, and manual dispatch. The workflow installs locked dependencies, type-checks, tests, builds and uploads the npm tarball as a seven-day artifact. It does not publish to any registry.
