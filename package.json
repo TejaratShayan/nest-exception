@@ -1,8 +1,7 @@
 {
   "name": "@nest-infra/exception",
-  "version": "0.1.0",
-  "private": true,
-  "license": "UNLICENSED",
+  "version": "0.1.1",
+  "license": "MIT",
   "description": "Reusable NestJS exceptions, validation and error documentation",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -48,5 +47,17 @@
     "@nestjs/swagger": {
       "optional": true
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TejaratShayan/nest-exception.git"
+  },
+  "homepage": "https://github.com/TejaratShayan/nest-exception#readme",
+  "bugs": {
+    "url": "https://github.com/TejaratShayan/nest-exception/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
   }
 }
