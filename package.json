@@ -1,6 +1,6 @@
 {
   "name": "@nest-infra/exception",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "license": "MIT",
   "description": "Reusable NestJS exceptions, validation and error documentation",
   "main": "dist/index.js",
@@ -11,7 +11,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=24.21.0 <25"
@@ -59,5 +60,16 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org"
-  }
+  },
+  "keywords": [
+    "nestjs",
+    "exception",
+    "error-codes",
+    "validation",
+    "class-validator",
+    "swagger",
+    "graphql",
+    "typescript"
+  ],
+  "author": "TejaratShayan"
 }
