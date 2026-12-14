@@ -4,7 +4,15 @@
 
 Reusable NestJS HTTP exceptions, stable error codes, DTO and runtime validation, and REST/GraphQL error documentation.
 
-**Version documented:** 0.1.2. [All packages and integration guide](https://github.com/TejaratShayan/nest-workflow/blob/main/docs/integration.md).
+**Version documented:** 0.1.3. [All packages and integration guide](https://github.com/TejaratShayan/nest-workflow/blob/main/docs/integration.md).
+
+
+## Documentation
+
+- [Complete Wiki](https://github.com/TejaratShayan/nest-exception/wiki)
+- [Public API reference](https://github.com/TejaratShayan/nest-exception/wiki/API-Index)
+- [Architecture and internals](https://github.com/TejaratShayan/nest-exception/wiki/Deep-Dive)
+- [Implementation scenarios](https://github.com/TejaratShayan/nest-exception/wiki/Implementation-Scenarios)
 
 ## Contents
 
@@ -20,7 +28,7 @@ Reusable NestJS HTTP exceptions, stable error codes, DTO and runtime validation,
 ## 1. Installation and requirements
 
 ```bash
-npm install @nest-infra/exception@0.1.2
+npm install @nest-infra/exception@0.1.3
 ```
 
 Use Node.js >=24.21.0 <25, NestJS 11 or 12, reflect-metadata 0.2 and RxJS 7.8. The package includes class-validator 0.15.1, GraphQL 16 and TypeScript 6. Swagger is an optional peer; install a version compatible with your NestJS major if you use Swagger helpers. Keep experimentalDecorators and emitDecoratorMetadata enabled in a NestJS TypeScript app. No database or Redis is required.
@@ -222,7 +230,7 @@ configureErrorDocsServiceName('documents-api');
 | Missing trace ID correlation | Set the resolver once and confirm request context exists. |
 | Duplicate devKey | Fix conflicting enum values or explicit throw sites, then regenerate docs. |
 | Stale Swagger/GraphQL error catalog | Regenerate, review and run --check in CI. |
-| Empty package files | Install version 0.1.2, not the initial staging placeholder. |
+| Empty package files | Install version 0.1.3, not the initial staging placeholder. |
 
 266 package tests passed for this release. Review your own DTO, REST filter and GraphQL exception behavior with real requests; consumer-specific analyzer parity is not guaranteed.
 
