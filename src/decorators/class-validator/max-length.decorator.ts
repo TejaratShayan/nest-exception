@@ -11,12 +11,12 @@ export function MaxLengthFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options, max } = args;
   return MaxLength(max, {
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.MaxLength,
       fieldName,
       max,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

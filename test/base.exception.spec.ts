@@ -1,6 +1,6 @@
 import { HttpStatus, HttpException } from '@nestjs/common';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { NestInfraBaseException, NestInfraValidationException, configureExceptionTraceIdResolver, type ErrorCodeMap, assertUniqueErrorCodeDefinitions } from '../src';
+import { NestInfraBaseException, NestInfraValidationException, configureExceptionTraceIdResolver, defineErrorCodes, type ErrorCodeMap, assertUniqueErrorCodeDefinitions } from '../src';
 
 enum PaymentErrorCode { PAY_1001 = 'PAY_1001', PAY_1002 = 'PAY_1002' }
 const definitions: ErrorCodeMap<PaymentErrorCode> = {
@@ -37,6 +37,17 @@ describe('NestInfraBaseException', () => {
     expect(first.traceId).not.toBe(new NestInfraBaseException(options).traceId);
     expect(first.getResponse()).not.toHaveProperty('details');
   });
+  it('falls back when traceId or resolver returns empty string, and stringifies unknown HTTP status', () => {
+    configureExceptionTraceIdResolver(() => '');
+    const e = new NestInfraBaseException({
+      message: 'custom',
+      httpStatus: 499 as HttpStatus,
+      devKey: PaymentErrorCode.PAY_1001,
+      traceId: '',
+    });
+    expect(e.traceId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(e.getResponse()).toMatchObject({ statusCode: 499, httpStatus: '499' });
+  });
   it('supports validation errors with HTTP 400', () => {
     const e = new NestInfraValidationException({ message: 'invalid', devKey: PaymentErrorCode.PAY_1002, propertyKey: 'amount' });
     expect(e).toBeInstanceOf(NestInfraBaseException);
@@ -55,5 +66,11 @@ describe('error code definitions', () => {
   });
   it('rejects an empty key', () => {
     expect(() => assertUniqueErrorCodeDefinitions({ A: { X: '' } })).toThrow('Invalid DevKey');
+  });
+  it('rejects null/invalid group and preserves defineErrorCodes identity', () => {
+    expect(() =>
+      assertUniqueErrorCodeDefinitions({ A: null as unknown as Record<string, string> }),
+    ).toThrow('Invalid DevKey group: A');
+    expect(defineErrorCodes(definitions)).toBe(definitions);
   });
 });

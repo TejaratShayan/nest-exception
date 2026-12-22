@@ -26,7 +26,7 @@ export class FieldValidatorService {
       case ValidatorType.IS_BUSINESS_NATIONAL_CODE:
         return this.validateBusinessNationalCode(value);
       case ValidatorType.IS_NATIONAL_ID:
-        return this.validateNationalCode(value);
+        return this.validateNationalId(value);
       case ValidatorType.IS_ENUM:
         return this.validateEnum(value, options?.enumValues as string[]);
       case ValidatorType.IS_NUMBER:
@@ -40,7 +40,10 @@ export class FieldValidatorService {
       case ValidatorType.MIN_LENGTH:
         return this.validateMinLength(value, options?.min as number);
       case ValidatorType.MATCHES:
-        return this.validateMatches(value, options?.pattern as string);
+        return this.validateMatches(
+          value,
+          options?.pattern as string | RegExp | undefined,
+        );
       case ValidatorType.IS_EMAIL:
         return this.validateEmail(value);
       case ValidatorType.IS_UUID:
@@ -54,7 +57,8 @@ export class FieldValidatorService {
     if (
       value === null ||
       value === undefined ||
-      String(value).trim().length === 0
+      (typeof value === 'string' && value.trim().length === 0) ||
+      (Array.isArray(value) && value.length === 0)
     ) {
       return { valid: false, defaultMessage: 'این فیلد الزامی است' };
     }
@@ -69,7 +73,7 @@ export class FieldValidatorService {
   }
 
   private validateNationalCode(value: unknown): FieldValidationResult {
-    if (!value || typeof value !== 'string' || value.length !== 10) {
+    if (!value || typeof value !== 'string' || !/^\d{10}$/.test(value)) {
       return { valid: false, defaultMessage: 'کد ملی باید ۱۰ رقمی باشد' };
     }
 
@@ -104,7 +108,7 @@ export class FieldValidatorService {
   }
 
   private validateBusinessNationalCode(value: unknown): FieldValidationResult {
-    if (!value || typeof value !== 'string' || value.length !== 11) {
+    if (!value || typeof value !== 'string' || !/^\d{11}$/.test(value)) {
       return {
         valid: false,
         defaultMessage: 'شناسه ملی کسب‌وکار باید ۱۱ رقمی باشد',
@@ -130,6 +134,19 @@ export class FieldValidatorService {
     return { valid: true, defaultMessage: '' };
   }
 
+  private validateNationalId(value: unknown): FieldValidationResult {
+    if (typeof value === 'string' && value.length === 11) {
+      return this.validateBusinessNationalCode(value);
+    }
+    if (typeof value === 'string' && value.length === 10) {
+      return this.validateNationalCode(value);
+    }
+    return {
+      valid: false,
+      defaultMessage: 'شناسه ملی باید ۱۰ یا ۱۱ رقمی باشد',
+    };
+  }
+
   private validateEnum(
     value: unknown,
     enumValues?: string[],
@@ -144,7 +161,7 @@ export class FieldValidatorService {
   }
 
   private validateNumber(value: unknown): FieldValidationResult {
-    if (typeof value !== 'number' || isNaN(value as number)) {
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
       return { valid: false, defaultMessage: 'مقدار باید عدد باشد' };
     }
     return { valid: true, defaultMessage: '' };
@@ -161,10 +178,21 @@ export class FieldValidatorService {
     if (value instanceof Date && !isNaN(value.getTime())) {
       return { valid: true, defaultMessage: '' };
     }
-    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
-      const d = new Date(value);
-      if (!isNaN(d.getTime())) {
-        return { valid: true, defaultMessage: '' };
+    if (typeof value === 'string') {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+      if (match) {
+        const year = Number(match[1]);
+        const month = Number(match[2]);
+        const day = Number(match[3]);
+        const d = new Date(Date.UTC(year, month - 1, day));
+        if (
+          !isNaN(d.getTime()) &&
+          d.getUTCFullYear() === year &&
+          d.getUTCMonth() + 1 === month &&
+          d.getUTCDate() === day
+        ) {
+          return { valid: true, defaultMessage: '' };
+        }
       }
     }
     return { valid: false, defaultMessage: 'مقدار باید تاریخ معتبر باشد' };
@@ -174,7 +202,7 @@ export class FieldValidatorService {
     value: unknown,
     max: number,
   ): FieldValidationResult {
-    if (typeof value !== 'string' || value.length > max) {
+    if (typeof value !== 'string' || typeof max !== 'number' || value.length > max) {
       return {
         valid: false,
         defaultMessage: `حداکثر طول مجاز ${max} کاراکتر است`,
@@ -187,7 +215,7 @@ export class FieldValidatorService {
     value: unknown,
     min: number,
   ): FieldValidationResult {
-    if (typeof value !== 'string' || value.length < min) {
+    if (typeof value !== 'string' || typeof min !== 'number' || value.length < min) {
       return {
         valid: false,
         defaultMessage: `حداقل طول مجاز ${min} کاراکتر است`,
@@ -198,9 +226,18 @@ export class FieldValidatorService {
 
   private validateMatches(
     value: unknown,
-    pattern: string,
+    pattern: string | RegExp | undefined,
   ): FieldValidationResult {
-    if (typeof value !== 'string' || !new RegExp(pattern).test(value)) {
+    if (typeof value !== 'string' || pattern === undefined || pattern === null) {
+      return { valid: false, defaultMessage: 'فرمت وارد شده معتبر نیست' };
+    }
+    let regex: RegExp;
+    try {
+      regex = pattern instanceof RegExp ? pattern : new RegExp(pattern);
+    } catch {
+      return { valid: false, defaultMessage: 'فرمت وارد شده معتبر نیست' };
+    }
+    if (!regex.test(value)) {
       return { valid: false, defaultMessage: 'فرمت وارد شده معتبر نیست' };
     }
     return { valid: true, defaultMessage: '' };

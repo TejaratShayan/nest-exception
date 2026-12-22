@@ -10,11 +10,11 @@ export function IsBooleanFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options } = args;
   return IsBoolean({
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.IsBoolean,
       fieldName,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

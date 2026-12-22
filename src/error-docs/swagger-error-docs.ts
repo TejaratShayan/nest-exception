@@ -104,16 +104,20 @@ export function restRouteForOperation(
   operationId: string,
   docs: OperationErrorDocs,
 ): RestOperationErrors | undefined {
+  const methodSuffixRe = new RegExp(`_(${OPERATION_METHODS.join('|')})$`);
   const unversioned = operationId.replace(/_v\d+$/, '');
-  const candidates = [
-    unversioned,
-    unversioned.replace(new RegExp(`_(${OPERATION_METHODS.join('|')})$`), ''),
-  ];
+  const withoutMethod = unversioned.replace(methodSuffixRe, '');
+  const withoutMethodAndVersion = withoutMethod.replace(/_v\d+$/, '');
+  const candidates = [unversioned, withoutMethod, withoutMethodAndVersion];
   for (const candidate of candidates) {
-    const separator = candidate.indexOf('_');
-    if (separator < 0) continue;
-    const key = `${candidate.slice(0, separator)}.${candidate.slice(separator + 1)}`;
-    if (docs.rest[key]) return docs.rest[key];
+    let separator = candidate.indexOf('_');
+    while (separator >= 0) {
+      const key = `${candidate.slice(0, separator)}.${candidate.slice(separator + 1)}`;
+      if (Object.prototype.hasOwnProperty.call(docs.rest, key)) {
+        return docs.rest[key];
+      }
+      separator = candidate.indexOf('_', separator + 1);
+    }
   }
   return undefined;
 }
@@ -230,18 +234,23 @@ export function applyOperationErrorDocsToSwagger(
   docs: OperationErrorDocs,
 ): OpenAPIObject {
   let documented = false;
-  for (const [url, pathItem] of Object.entries(document.paths)) {
+  for (const [url, pathItem] of Object.entries(document.paths ?? {})) {
+    if (!pathItem) continue;
     for (const method of OPERATION_METHODS) {
       const operation: OperationObject | undefined = pathItem[method];
       if (!operation?.operationId) continue;
       const route = restRouteForOperation(operation.operationId, docs);
       if (!route) continue;
 
+      operation.responses = operation.responses ?? {};
       for (const key of Object.keys(operation.responses)) {
         if (isErrorResponseKey(key)) delete operation.responses[key];
       }
-      Object.assign(operation.responses, restErrorResponses(route, docs, url));
-      documented = true;
+      const errorResponses = restErrorResponses(route, docs, url);
+      Object.assign(operation.responses, errorResponses);
+      if (Object.keys(errorResponses).length > 0) {
+        documented = true;
+      }
     }
   }
 

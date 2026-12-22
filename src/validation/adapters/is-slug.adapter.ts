@@ -15,12 +15,12 @@ export class IsSlugAdapter implements IValidatorAdapter<IsSlugOptions> {
     context: ValidationContext,
   ): PropertyDecorator {
     return IsSlug({
-      message: context.customMessage,
+      ...context.validationOptions,
+      message: context.validationOptions?.message ?? context.customMessage,
       context: {
         devKey: context.devKey,
         ...context.validationOptions?.context,
       },
-      ...context.validationOptions,
     });
   }
 }

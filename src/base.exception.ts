@@ -15,10 +15,10 @@ export class NestInfraBaseException<TKey extends DevKey = DevKey> extends HttpEx
   readonly traceId: string;
 
   constructor({ message, httpStatus, devKey, data, propertyKey, traceId }: BaseExceptionOptions<TKey>) {
-    const resolvedTraceId = traceId ?? traceIdResolver() ?? randomUUID();
+    const resolvedTraceId = traceId || traceIdResolver() || randomUUID();
     const response: ExceptionResponse<TKey> = {
       statusCode: httpStatus,
-      httpStatus: HttpStatus[httpStatus],
+      httpStatus: HttpStatus[httpStatus] ?? String(httpStatus),
       ...(propertyKey && { propertyKey }),
       message,
       devKey,

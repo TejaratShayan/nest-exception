@@ -49,11 +49,15 @@ export function serializeOperationErrorDocs(docs: object): string {
  * @example
  * process.exitCode = main(['--check']);
  */
-export function main(args: readonly string[]): number {
+export function main(
+  args: readonly string[],
+  projectRoot: string = process.cwd(),
+): number {
   const started = Date.now();
-  const content = serializeOperationErrorDocs(analyzeOperationErrors());
-  const existing = fs.existsSync(OPERATION_ERROR_DOCS_PATH)
-    ? fs.readFileSync(OPERATION_ERROR_DOCS_PATH, 'utf8').replace(/\r\n/g, '\n')
+  const outputPath = path.join(projectRoot, 'src', 'error-code-operations.json');
+  const content = serializeOperationErrorDocs(analyzeOperationErrors(projectRoot));
+  const existing = fs.existsSync(outputPath)
+    ? fs.readFileSync(outputPath, 'utf8').replace(/\r\n/g, '\n')
     : '';
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
 
@@ -69,8 +73,9 @@ export function main(args: readonly string[]): number {
   }
 
   if (existing !== content) {
-    fs.writeFileSync(OPERATION_ERROR_DOCS_PATH, content, 'utf8');
-    console.log(`wrote ${OPERATION_ERROR_DOCS_PATH} (${seconds}s)`);
+    fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+    fs.writeFileSync(outputPath, content, 'utf8');
+    console.log(`wrote ${outputPath} (${seconds}s)`);
   } else {
     console.log(`error-code-operations.json unchanged (${seconds}s)`);
   }

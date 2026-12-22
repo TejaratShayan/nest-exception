@@ -16,11 +16,11 @@ export function IsUUIDFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options, version = '4' } = args;
   return IsUUID(version, {
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.IsUUID,
       fieldName,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

@@ -10,11 +10,11 @@ export function IsArrayFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options } = args;
   return IsArray({
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.IsArray,
       fieldName,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

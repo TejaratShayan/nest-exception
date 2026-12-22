@@ -79,6 +79,31 @@ describe('loadOperationErrorDocs', () => {
     expect(Object.keys(docs.graphql)).toEqual([]);
     expect(Object.keys(docs.rest)).toEqual([]);
   });
+
+  it('skips a directory candidate and loads the next valid file', () => {
+    const subDir = path.join(dir, 'subdir');
+    fs.mkdirSync(subDir);
+    const docs = makeOperationErrorDocs();
+    const file = write('valid.json', JSON.stringify(docs));
+
+    expect(loadOperationErrorDocs([subDir, file])).toEqual(docs);
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['null root', 'null'],
+    ['array root', '[]'],
+    ['non-object codes', JSON.stringify({ codes: 'bad' })],
+    ['array rest', JSON.stringify({ rest: [] })],
+  ])('rejects malformed JSON shape (%s) and returns empty docs', (_label, content) => {
+    const file = write('bad-shape.json', content);
+
+    expect(loadOperationErrorDocs([file])).toEqual(emptyOperationErrorDocs());
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining(file),
+      expect.any(String),
+    );
+  });
 });
 
 describe('operationErrorDocsCandidates', () => {

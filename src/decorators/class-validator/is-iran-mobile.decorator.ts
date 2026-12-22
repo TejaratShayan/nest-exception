@@ -13,11 +13,11 @@ export function IsIranMobileFa(args: {
   const pattern = /^09\d{9}$/;
 
   return Matches(pattern, {
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ?? FaMessageTranslate.iranPhoneFormat,
       fieldName,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

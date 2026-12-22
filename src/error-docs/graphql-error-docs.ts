@@ -38,7 +38,9 @@ export function describeGraphqlOperationErrors(
   operation: string,
   docs: OperationErrorDocs,
 ): string | undefined {
-  const entry = docs.graphql[operation];
+  const entry = Object.prototype.hasOwnProperty.call(docs.graphql, operation)
+    ? docs.graphql[operation]
+    : undefined;
   const current = description ?? undefined;
   if (!entry || entry.codes.length === 0) {
     return current;

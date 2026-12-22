@@ -67,6 +67,8 @@ describe('describeGraphqlOperationErrors', () => {
   it.each([
     ['an operation without devKeys', 'gateway_ping'],
     ['an unknown operation', 'gateway_unknown'],
+    ['a prototype property name', 'toString'],
+    ['constructor property name', 'constructor'],
   ])('leaves %s alone', (_title, operation) => {
     expect(describeGraphqlOperationErrors('own', operation, docs)).toBe('own');
     expect(

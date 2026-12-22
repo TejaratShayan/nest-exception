@@ -11,12 +11,12 @@ export function MaxFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options, maxValue } = args;
   return Max(maxValue, {
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.Max,
       fieldName,
       maxValue,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

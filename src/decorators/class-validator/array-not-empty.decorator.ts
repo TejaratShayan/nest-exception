@@ -10,11 +10,11 @@ export function ArrayNotEmptyFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options } = args;
   return ArrayNotEmpty({
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.ArrayNotEmpty,
       fieldName,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

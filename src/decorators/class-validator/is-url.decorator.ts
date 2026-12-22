@@ -10,11 +10,11 @@ export function IsUrlFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options } = args;
   return IsUrl(undefined, {
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.IsUrl,
       fieldName,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

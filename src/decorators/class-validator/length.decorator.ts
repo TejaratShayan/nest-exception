@@ -11,14 +11,18 @@ export function LengthFa(args: {
   options?: ValidationOptions;
 }) {
   const { fieldName, devKey, customMessage, options, max, min } = args;
+  const defaultTemplate =
+    max === undefined ? FaMessageTranslate.MinLength : FaMessageTranslate.Length;
   return Length(min, max, {
-    message: faMessage(
-      customMessage ? customMessage : FaMessageTranslate.Length,
-      fieldName,
-      min,
-      max,
-    ),
-    context: { devKey, ...options?.context },
     ...options,
+    message:
+      options?.message ??
+      faMessage(
+        customMessage ? customMessage : defaultTemplate,
+        fieldName,
+        min,
+        max,
+      ),
+    context: { devKey, ...options?.context },
   });
 }

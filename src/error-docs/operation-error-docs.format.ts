@@ -29,11 +29,16 @@ export function operationErrorRows(
   docs: OperationErrorDocs,
 ): OperationErrorRow[] {
   return codes
-    .map((code) => ({
-      code,
-      status: docs.codes[code]?.status ?? null,
-      message: docs.codes[code]?.message ?? '',
-    }))
+    .map((code) => {
+      const info = Object.prototype.hasOwnProperty.call(docs.codes, code)
+        ? docs.codes[code]
+        : undefined;
+      return {
+        code,
+        status: info?.status ?? null,
+        message: info?.message ?? '',
+      };
+    })
     .sort(
       (a, b) =>
         (a.status ?? 999) - (b.status ?? 999) || a.code.localeCompare(b.code),
@@ -50,7 +55,7 @@ export function operationErrorRows(
  * markdownCell('a | b\nc'); // 'a \\| b c'
  */
 export function markdownCell(text: string): string {
-  return text.replace(/\|/g, '\\|').replace(/\s*\r?\n\s*/g, ' ');
+  return text.replace(/\|/g, '\\|').replace(/\s*(?:\r\n|\r|\n)\s*/g, ' ');
 }
 
 /**
@@ -76,8 +81,8 @@ export function operationErrorTable(
     : '| devKey | message |\n|---|---|';
   const body = rows.map((row) =>
     withStatus
-      ? `| ${row.code} | ${row.status ?? '-'} | ${markdownCell(row.message) || '-'} |`
-      : `| ${row.code} | ${markdownCell(row.message) || '-'} |`,
+      ? `| ${markdownCell(row.code)} | ${row.status ?? '-'} | ${markdownCell(row.message) || '-'} |`
+      : `| ${markdownCell(row.code)} | ${markdownCell(row.message) || '-'} |`,
   );
   return [header, ...body].join('\n');
 }

@@ -10,11 +10,11 @@ export function IsNotEmptyFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options } = args;
   return IsNotEmpty({
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.IsNotEmpty,
       fieldName,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

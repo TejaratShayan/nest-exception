@@ -11,11 +11,11 @@ export function MatchesFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options, pattern } = args;
   return Matches(pattern, {
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.Matches,
       fieldName,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

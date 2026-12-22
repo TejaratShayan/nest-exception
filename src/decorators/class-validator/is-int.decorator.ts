@@ -10,11 +10,11 @@ export function IsIntFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options } = args;
   return IsInt({
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.IsInt,
       fieldName,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

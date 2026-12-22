@@ -12,6 +12,74 @@ export interface DuplicateResults {
   devKeyMap: Record<string, DevKeyEntry[]>;
 }
 
+function stripCommentsPreserveLines(source: string): string {
+  let out = '';
+  let i = 0;
+  let inSingle = false;
+  let inDouble = false;
+  let inTemplate = false;
+  let inLineComment = false;
+  let inBlockComment = false;
+
+  while (i < source.length) {
+    const ch = source[i];
+    const next = source[i + 1];
+
+    if (inLineComment) {
+      if (ch === '\n') {
+        inLineComment = false;
+        out += '\n';
+      }
+      i++;
+      continue;
+    }
+
+    if (inBlockComment) {
+      if (ch === '*' && next === '/') {
+        inBlockComment = false;
+        i += 2;
+      } else {
+        if (ch === '\n') out += '\n';
+        i++;
+      }
+      continue;
+    }
+
+    if (inSingle || inDouble || inTemplate) {
+      out += ch;
+      if (ch === '\\' && i + 1 < source.length) {
+        out += next;
+        i += 2;
+        continue;
+      }
+      if (inSingle && ch === "'") inSingle = false;
+      else if (inDouble && ch === '"') inDouble = false;
+      else if (inTemplate && ch === '`') inTemplate = false;
+      i++;
+      continue;
+    }
+
+    if (ch === '/' && next === '/') {
+      inLineComment = true;
+      i += 2;
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      inBlockComment = true;
+      i += 2;
+      continue;
+    }
+    if (ch === "'") inSingle = true;
+    else if (ch === '"') inDouble = true;
+    else if (ch === '`') inTemplate = true;
+
+    out += ch;
+    i++;
+  }
+
+  return out;
+}
+
 export function searchDevKeysInDirectory(dir: string): DevKeyEntry[] {
   const devKeys: DevKeyEntry[] = [];
 
@@ -28,23 +96,18 @@ export function searchDevKeysInDirectory(dir: string): DevKeyEntry[] {
       devKeys.push(...subDirDevKeys);
     } else if (
       file.name.endsWith('.ts') &&
+      !file.name.endsWith('.d.ts') &&
       !file.name.endsWith('.spec.ts') &&
       !file.name.endsWith('.test.ts')
     ) {
       const content = fs.readFileSync(filePath, 'utf8');
-      const lines = content.split('\n');
+      const strippedLines = stripCommentsPreserveLines(content).split('\n');
+      const rawLines = content.split('\n');
 
-      for (const line of lines) {
-        const trimmedLine = line.trim();
-        if (
-          trimmedLine.startsWith('//') ||
-          trimmedLine.startsWith('*') ||
-          trimmedLine.startsWith('/*')
-        ) {
-          continue;
-        }
-        const match = line.match(/devKey:\s*([A-Za-z0-9_]+\.[A-Za-z0-9_]+)/);
-        if (match) {
+      for (let idx = 0; idx < strippedLines.length; idx++) {
+        const line = strippedLines[idx];
+        const matches = line.matchAll(/devKey:\s*([A-Za-z0-9_]+\.[A-Za-z0-9_]+)/g);
+        for (const match of matches) {
           const member = match[1].split('.')[1];
           if (/^devKey$/i.test(member)) {
             continue;
@@ -52,7 +115,7 @@ export function searchDevKeysInDirectory(dir: string): DevKeyEntry[] {
           devKeys.push({
             devKey: match[1],
             file: filePath,
-            line: line.trim(),
+            line: rawLines[idx].trim(),
           });
         }
       }

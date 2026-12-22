@@ -55,11 +55,21 @@ export function emptyOperationErrorDocs(): OperationErrorDocs {
  * const docs = loadOperationErrorDocs();
  * docs.graphql.gateway_createAccessRule?.codes; // ['RULE_1001', ...]
  */
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 export function loadOperationErrorDocs(
   candidates: string[] = operationErrorDocsCandidates(),
 ): OperationErrorDocs {
   const logger = new Logger('OperationErrorDocs');
-  const file = candidates.find((candidate) => fs.existsSync(candidate));
+  const file = candidates.find((candidate) => {
+    try {
+      return fs.existsSync(candidate) && fs.statSync(candidate).isFile();
+    } catch {
+      return false;
+    }
+  });
   if (!file) {
     logger.warn(
       `${OPERATION_ERROR_DOCS_FILE} not found; Swagger and GraphQL are documented without error lists. Run npm run error-docs.`,
@@ -67,13 +77,22 @@ export function loadOperationErrorDocs(
     return emptyOperationErrorDocs();
   }
   try {
-    const parsed = JSON.parse(
-      fs.readFileSync(file, 'utf8'),
-    ) as Partial<OperationErrorDocs>;
+    const parsed: unknown = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (!isPlainRecord(parsed)) {
+      throw new Error('Root JSON value must be an object');
+    }
+    const { codes, rest, graphql } = parsed;
+    if (
+      (codes !== undefined && !isPlainRecord(codes)) ||
+      (rest !== undefined && !isPlainRecord(rest)) ||
+      (graphql !== undefined && !isPlainRecord(graphql))
+    ) {
+      throw new Error('codes, rest, and graphql must be objects when present');
+    }
     return {
-      codes: parsed.codes ?? {},
-      rest: parsed.rest ?? {},
-      graphql: parsed.graphql ?? {},
+      codes: (codes ?? {}) as OperationErrorDocs['codes'],
+      rest: (rest ?? {}) as OperationErrorDocs['rest'],
+      graphql: (graphql ?? {}) as OperationErrorDocs['graphql'],
     };
   } catch (error) {
     logger.error(

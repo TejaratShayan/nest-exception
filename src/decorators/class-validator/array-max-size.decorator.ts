@@ -11,12 +11,12 @@ export function ArrayMaxSizeFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options, max } = args;
   return ArrayMaxSize(max, {
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.ArrayMaxSize,
       fieldName,
       max,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

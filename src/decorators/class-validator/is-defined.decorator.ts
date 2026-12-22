@@ -10,11 +10,11 @@ export function IsDefinedFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options } = args;
   return IsDefined({
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.IsDefined,
       fieldName,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

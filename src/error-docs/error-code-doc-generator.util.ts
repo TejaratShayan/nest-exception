@@ -1,9 +1,10 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { markdownCell } from './operation-error-docs.format';
 
-const ROOT = path.resolve(process.cwd(), 'src');
-const MD_OUTPUT = path.join(ROOT, 'error-code.md');
-const JSON_OUTPUT = path.join(ROOT, 'error-code.json');
+function getSrcRoot(rootDir?: string): string {
+  return rootDir ? path.resolve(rootDir) : path.resolve(process.cwd(), 'src');
+}
 
 export interface ErrorCodeCatalogItem {
   code: string;
@@ -73,8 +74,8 @@ function normalizeStatus(raw: string): string {
   return STATUS_NUM[name] ?? name;
 }
 
-function toServiceName(file: string): string {
-  return path.relative(ROOT, file).replace(/\\/g, '/');
+function toServiceName(file: string, root: string): string {
+  return path.relative(root, file).replace(/\\/g, '/');
 }
 
 function isErrorEnumFile(fileOrServiceName: string): boolean {
@@ -86,11 +87,18 @@ function isErrorEnumFile(fileOrServiceName: string): boolean {
 }
 
 function walk(dir: string): string[] {
+  if (!fs.existsSync(dir)) {
+    return [];
+  }
   const out: string[] = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (entry.name === 'test' || entry.name === '__tests__') {
+      if (
+        ['test', '__tests__', 'node_modules', 'dist', '.git'].includes(
+          entry.name,
+        )
+      ) {
         continue;
       }
       out.push(...walk(full));
@@ -98,6 +106,7 @@ function walk(dir: string): string[] {
     }
     if (
       entry.name.endsWith('.ts') &&
+      !entry.name.endsWith('.d.ts') &&
       !entry.name.endsWith('.spec.ts') &&
       !entry.name.endsWith('.test.ts')
     ) {
@@ -114,19 +123,22 @@ interface EnumMaps {
 
 function harvestEnumMaps(file: string, maps: EnumMaps): void {
   const text = fs.readFileSync(file, 'utf8');
-  const blockRe = /export const (\w+Map): Record<[\s\S]*?\{([\s\S]*?)\n\}/g;
+  const blockRe =
+    /export const \w+(?:\s*:\s*(?:Record|ErrorCodeMap)<[\s\S]*?)?\s*=\s*(?:defineErrorCodes\s*\(\s*)?\{([\s\S]*?)\n[ \t]*\}(?:\s*\))?/g;
   let m: RegExpExecArray | null;
   while ((m = blockRe.exec(text)) !== null) {
-    const body = m[2];
+    const body = m[1];
     const recRe = /(?:\[\s*\w+\.([A-Z0-9_]+)\]|([A-Z0-9_]+)):\s*\{([^}]*)\}/g;
     let rec: RegExpExecArray | null;
     while ((rec = recRe.exec(body)) !== null) {
       const code = rec[1] || rec[2];
       const props = rec[3];
-      const msgMatch = props.match(/message:\s*'([^']*)'/);
+      const msgMatch =
+        props.match(/message:\s*'([^']*)'/) ||
+        props.match(/message:\s*"([^"]*)"/);
       const stMatch = props.match(/status:\s*([A-Za-z0-9_.[\]'"]+)/);
       if (msgMatch) maps.msg.set(code, msgMatch[1]);
-      if (stMatch && /HttpStatus/.test(stMatch[1])) {
+      if (stMatch && (/HttpStatus/.test(stMatch[1]) || /^\d{3}$/.test(stMatch[1]))) {
         maps.status.set(code, normalizeStatus(stMatch[1]));
       }
     }
@@ -282,8 +294,11 @@ function resolveItem(raw: CodeMeta, maps: EnumMaps): ErrorCodeCatalogItem {
   };
 }
 
-export function generateErrorCodeCatalog(): ErrorCodeCatalogItem[] {
-  const files = walk(ROOT);
+export function generateErrorCodeCatalog(
+  rootDir?: string,
+): ErrorCodeCatalogItem[] {
+  const root = getSrcRoot(rootDir);
+  const files = walk(root);
   const maps: EnumMaps = {
     status: new Map(),
     msg: new Map(),
@@ -297,7 +312,7 @@ export function generateErrorCodeCatalog(): ErrorCodeCatalogItem[] {
       continue;
     }
     const text = fs.readFileSync(f, 'utf8');
-    const serviceName = toServiceName(f);
+    const serviceName = toServiceName(f, root);
     const rows = [
       ...extractDtoRows(text, serviceName),
       ...extractUsageRows(text, serviceName),
@@ -339,7 +354,7 @@ export function generateErrorCodeMarkdown(
   const body = items
     .map(
       (r) =>
-        `| ${r.code} | ${r.status} | ${r.message} | ${r.decorator} | ${r.field} | ${r.property} | ${r.serviceName} |`,
+        `| ${markdownCell(r.code)} | ${markdownCell(r.status)} | ${markdownCell(r.message)} | ${markdownCell(r.decorator)} | ${markdownCell(r.field)} | ${markdownCell(r.property)} | ${markdownCell(r.serviceName)} |`,
     )
     .join('\n');
 
@@ -362,19 +377,19 @@ function writeIfChanged(filePath: string, contents: string): void {
   if (existing !== contents) fs.writeFileSync(filePath, contents, 'utf8');
 }
 
-export function writeErrorCodeMarkdown(): string {
-  const items = generateErrorCodeCatalog();
+export function writeErrorCodeMarkdown(rootDir?: string): string {
+  const root = getSrcRoot(rootDir);
+  const items = generateErrorCodeCatalog(root);
   const md = generateErrorCodeMarkdown(items);
   const json = generateErrorCodeJson(items);
-  writeIfChanged(MD_OUTPUT, md);
-  writeIfChanged(JSON_OUTPUT, json);
+  writeIfChanged(path.join(root, 'error-code.md'), md);
+  writeIfChanged(path.join(root, 'error-code.json'), json);
   return md;
 }
 
 export function resolveErrorCodeJsonPath(): string | null {
   const fromUtils = path.resolve(__dirname, '..', '..', 'error-code.json');
   const candidates = [
-    JSON_OUTPUT,
     path.join(process.cwd(), 'src', 'error-code.json'),
     path.join(process.cwd(), 'error-code.json'),
     fromUtils,
@@ -382,17 +397,28 @@ export function resolveErrorCodeJsonPath(): string | null {
     // so at runtime it sits in dist/ beside main.js.
     path.join(__dirname, 'error-code.json'),
   ];
-  return candidates.find((candidate) => fs.existsSync(candidate)) ?? null;
+  return (
+    candidates.find(
+      (candidate) =>
+        fs.existsSync(candidate) && fs.statSync(candidate).isFile(),
+    ) ?? null
+  );
 }
 
 export function loadErrorCodeCatalog(): ErrorCodeCatalogItem[] {
   const jsonPath = resolveErrorCodeJsonPath();
   if (jsonPath) {
-    const parsed = JSON.parse(
-      fs.readFileSync(jsonPath, 'utf8'),
-    ) as ErrorCodeCatalog;
-    if (Array.isArray(parsed.items)) {
-      return parsed.items;
+    try {
+      const parsed: unknown = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+      if (
+        parsed &&
+        typeof parsed === 'object' &&
+        Array.isArray((parsed as ErrorCodeCatalog).items)
+      ) {
+        return (parsed as ErrorCodeCatalog).items;
+      }
+    } catch {
+      // Fall back to generating from source.
     }
   }
   return generateErrorCodeCatalog();

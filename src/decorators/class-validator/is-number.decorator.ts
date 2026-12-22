@@ -44,12 +44,12 @@ export function IsNumberFa(args: {
       ...(maxDecimalPlaces !== undefined && { maxDecimalPlaces }),
     },
     {
-      message: faMessage(
+      ...options,
+      message: options?.message ?? faMessage(
         customMessage ? customMessage : FaMessageTranslate.IsNumber,
         fieldName,
       ),
       context: { devKey, ...options?.context },
-      ...options,
     },
   );
 }

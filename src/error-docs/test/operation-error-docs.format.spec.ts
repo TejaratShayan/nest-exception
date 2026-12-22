@@ -26,8 +26,12 @@ describe('operationErrorRows', () => {
     });
   });
 
-  it('gives a devKey missing from the document a null status and an empty message', () => {
-    expect(operationErrorRows(['XYZ_1001'], makeOperationErrorDocs())).toEqual([
+  it('gives a devKey missing from the document (including prototype keys) a null status and an empty message', () => {
+    expect(
+      operationErrorRows(['XYZ_1001', 'toString', 'constructor'], makeOperationErrorDocs()),
+    ).toEqual([
+      { code: 'constructor', status: null, message: '' },
+      { code: 'toString', status: null, message: '' },
       { code: 'XYZ_1001', status: null, message: '' },
     ]);
   });
@@ -40,8 +44,8 @@ describe('operationErrorRows', () => {
 });
 
 describe('markdownCell', () => {
-  it('escapes pipes and flattens line breaks', () => {
-    expect(markdownCell('a | b\r\n  c\nd')).toBe('a \\| b c d');
+  it('escapes pipes and flattens line breaks including standalone CR', () => {
+    expect(markdownCell('a | b\r\n  c\nd\re')).toBe('a \\| b c d e');
   });
 
   it('leaves plain text alone', () => {

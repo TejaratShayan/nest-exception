@@ -23,4 +23,41 @@ describe('Gateway DevKey guard', () => {
   it('fails when source directory is missing', () => {
     expect(() => searchDevKeysInDirectory(path.join(dir, 'missing'))).toThrow();
   });
+  it('finds multiple devKeys on the same line', () => {
+    fs.writeFileSync(
+      path.join(dir, 'multi.ts'),
+      'const a = [{ devKey: XErrorCode.X_1001 }, { devKey: XErrorCode.X_1001 }];',
+    );
+    const result = findDuplicateDevKeys(searchDevKeysInDirectory(dir));
+    expect(result.duplicates).toEqual(['XErrorCode.X_1001']);
+    expect(result.devKeyMap['XErrorCode.X_1001']).toHaveLength(2);
+  });
+  it('ignores inline comments, block comments without leading *, and .d.ts files', () => {
+    fs.writeFileSync(
+      path.join(dir, 'comments.ts'),
+      [
+        'const url = "https://example.com"; // devKey: XErrorCode.X_1001',
+        '/* block start',
+        'devKey: XErrorCode.X_1001',
+        'block end */',
+        'throw new X({ devKey: XErrorCode.X_1001 });',
+      ].join('\n'),
+    );
+    fs.writeFileSync(
+      path.join(dir, 'types.d.ts'),
+      'export const x = { devKey: XErrorCode.X_1001 };',
+    );
+    const entries = searchDevKeysInDirectory(dir);
+    expect(entries).toHaveLength(1);
+    expect(findDuplicateDevKeys(entries).duplicates).toEqual([]);
+  });
+  it('handles prototype-like devKey names safely', () => {
+    const result = findDuplicateDevKeys([
+      { devKey: 'toString', file: 'a.ts', line: 'a' },
+      { devKey: 'toString', file: 'b.ts', line: 'b' },
+      { devKey: 'constructor', file: 'c.ts', line: 'c' },
+    ]);
+    expect(result.duplicates).toEqual(['toString']);
+    expect(formatDuplicateResults(result)).toContain('toString');
+  });
 });

@@ -38,6 +38,9 @@ export function defineErrorCodes<T extends ErrorCodeMap>(codes: T): T {
 export function assertUniqueErrorCodeDefinitions(groups: Record<string, Record<string, string>>): void {
   const seen = new Map<string, string>();
   for (const [group, members] of Object.entries(groups)) {
+    if (!members || typeof members !== 'object') {
+      throw new Error('Invalid DevKey group: ' + group);
+    }
     for (const [member, code] of Object.entries(members)) {
       if (typeof code !== 'string' || code.trim() === '') {
         throw new Error('Invalid DevKey: ' + group + '.' + member);

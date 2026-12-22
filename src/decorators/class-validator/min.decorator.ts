@@ -11,12 +11,12 @@ export function MinFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options, minValue } = args;
   return Min(minValue, {
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.Min,
       fieldName,
       minValue,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

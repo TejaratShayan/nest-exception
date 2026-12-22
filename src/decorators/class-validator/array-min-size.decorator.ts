@@ -11,12 +11,12 @@ export function ArrayMinSizeFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options, min } = args;
   return ArrayMinSize(min, {
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.ArrayMinSize,
       fieldName,
       min,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

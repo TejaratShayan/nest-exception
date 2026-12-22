@@ -5,7 +5,7 @@ export function faMessage(
   secondConstraint?: any,
 ): string {
   return template
-    .replace('$property', fieldName)
-    .replace('{constraint1}', String(fistConstraint))
-    .replace('{constraint2}', String(secondConstraint));
+    .replace(/\$property/g, () => fieldName)
+    .replace(/\{constraint1\}/g, () => String(fistConstraint))
+    .replace(/\{constraint2\}/g, () => String(secondConstraint));
 }

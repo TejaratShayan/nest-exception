@@ -51,9 +51,18 @@ export function IsDateCustomFa(args: {
             return true;
           }
           if (typeof checkValue === 'string') {
-            if (/^\d{4}-\d{2}-\d{2}$/.test(checkValue)) {
-              const parsed = new Date(checkValue);
-              return isValidDateObject(parsed);
+            const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(checkValue);
+            if (match) {
+              const year = Number(match[1]);
+              const month = Number(match[2]);
+              const day = Number(match[3]);
+              const parsed = new Date(Date.UTC(year, month - 1, day));
+              return (
+                isValidDateObject(parsed) &&
+                parsed.getUTCFullYear() === year &&
+                parsed.getUTCMonth() + 1 === month &&
+                parsed.getUTCDate() === day
+              );
             }
             return false;
           }
@@ -81,8 +90,8 @@ export function IsDateCustomFa(args: {
       },
     },
     {
-      context: { devKey, ...options?.context },
       ...options,
+      context: { devKey, ...options?.context },
     },
   );
 }

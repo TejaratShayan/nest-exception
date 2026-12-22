@@ -10,11 +10,11 @@ export function IsObjectFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options } = args;
   return IsObject({
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.IsObject,
       fieldName,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

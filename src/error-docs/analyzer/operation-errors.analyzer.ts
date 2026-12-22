@@ -118,7 +118,10 @@ interface MiddlewareEntry {
 export function isAppSourceFile(fileName: string, srcRoot: string): boolean {
   const normalized = fileName.replace(/\\/g, '/');
   const root = srcRoot.replace(/\\/g, '/').replace(/\/$/, '') + '/';
-  if (!normalized.startsWith(root) || !normalized.endsWith('.ts')) {
+  const matchesRoot = ts.sys.useCaseSensitiveFileNames
+    ? normalized.startsWith(root)
+    : normalized.toLowerCase().startsWith(root.toLowerCase());
+  if (!matchesRoot || !normalized.endsWith('.ts')) {
     return false;
   }
   if (
@@ -345,15 +348,20 @@ export class OperationErrorAnalyzer {
     if (!fs.existsSync(file)) {
       return;
     }
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8')) as {
-      items?: Array<{ code: string; status: string; message: string }>;
-    };
-    for (const item of parsed.items ?? []) {
-      const status = Number(item.status);
-      this.catalogInfo.set(item.code, {
-        ...(Number.isInteger(status) && { status }),
-        ...(item.message && item.message !== '-' && { message: item.message }),
-      });
+    try {
+      const parsed = JSON.parse(fs.readFileSync(file, 'utf8')) as {
+        items?: Array<{ code: string; status: string; message: string }>;
+      } | null;
+      for (const item of parsed?.items ?? []) {
+        const rawStatus = typeof item.status === 'string' ? item.status.trim() : '';
+        const status = rawStatus !== '' ? Number(rawStatus) : NaN;
+        this.catalogInfo.set(item.code, {
+          ...(Number.isInteger(status) && status > 0 && { status }),
+          ...(item.message && item.message !== '-' && { message: item.message }),
+        });
+      }
+    } catch {
+      // Optional fallback catalog is malformed; ignore and rely on source analysis.
     }
   }
 
@@ -476,10 +484,12 @@ export class OperationErrorAnalyzer {
    * code that names `ResourceKind.DOCUMENT`, not the devKey of every core app.
    */
   private indexKeyedTable(lookup: ts.ElementAccessExpression): void {
-    const table = this.constantInitializer(lookup.expression);
+    const rawTable = this.constantInitializer(lookup.expression);
+    const table = rawTable ? this.unwrapExpression(rawTable) : undefined;
     if (!table || !ts.isObjectLiteralExpression(table)) {
       return;
     }
+    if (rawTable) this.keyedTables.add(rawTable);
     this.keyedTables.add(table);
     for (const property of table.properties) {
       if (
@@ -1283,7 +1293,8 @@ export class OperationErrorAnalyzer {
       }
     }
     if (ts.isElementAccessExpression(expression)) {
-      const table = this.constantInitializer(expression.expression);
+      const rawTable = this.constantInitializer(expression.expression);
+      const table = rawTable ? this.unwrapExpression(rawTable) : undefined;
       if (table && ts.isObjectLiteralExpression(table)) {
         return table.properties.flatMap((property) =>
           ts.isPropertyAssignment(property) ? next(property.initializer) : [],
@@ -1327,6 +1338,20 @@ export class OperationErrorAnalyzer {
     return undefined;
   }
 
+  /** Unwraps `as`, `satisfies`, non-null `!`, and parenthesized expressions. */
+  private unwrapExpression(expression: ts.Expression): ts.Expression {
+    let current = expression;
+    while (
+      ts.isParenthesizedExpression(current) ||
+      ts.isAsExpression(current) ||
+      ts.isNonNullExpression(current) ||
+      ts.isSatisfiesExpression(current)
+    ) {
+      current = current.expression;
+    }
+    return current;
+  }
+
   /** The numeric value of `HttpStatus.X` or a number literal. */
   private evaluateStatus(
     expression: ts.Expression | undefined,
@@ -1334,14 +1359,15 @@ export class OperationErrorAnalyzer {
     if (!expression) {
       return undefined;
     }
-    if (ts.isNumericLiteral(expression)) {
-      return Number(expression.text);
+    const unwrapped = this.unwrapExpression(expression);
+    if (ts.isNumericLiteral(unwrapped)) {
+      return Number(unwrapped.text);
     }
     if (
-      ts.isPropertyAccessExpression(expression) ||
-      ts.isElementAccessExpression(expression)
+      ts.isPropertyAccessExpression(unwrapped) ||
+      ts.isElementAccessExpression(unwrapped)
     ) {
-      const value = this.enumValue(expression);
+      const value = this.enumValue(unwrapped);
       return typeof value === 'number' ? value : undefined;
     }
     return undefined;

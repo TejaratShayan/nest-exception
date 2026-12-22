@@ -25,7 +25,7 @@ export const FaMessageTranslate = {
   IsUUID: 'فرمت $property معتبر نیست',
   IsDate: 'فرمت $property معتبر نیست',
   IsDateString: 'فرمت $property معتبر نیست',
-  IsDateStringCustom: 'فرمت $property باید YYYYY-MM-DD باشد',
+  IsDateStringCustom: 'فرمت $property باید YYYY-MM-DD باشد',
 
   IsEnum: 'مقدار $property معتبر نیست',
   IsIn: 'مقدار $property مجاز نیست',

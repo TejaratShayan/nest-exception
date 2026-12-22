@@ -12,12 +12,12 @@ export function IsNumberStringFa(args: {
   return IsNumberString(
     { no_symbols: true },
     {
-      message: faMessage(
+      ...options,
+      message: options?.message ?? faMessage(
         customMessage ? customMessage : FaMessageTranslate.IsNumberString,
         fieldName,
       ),
       context: { devKey, ...options?.context },
-      ...options,
     },
   );
 }

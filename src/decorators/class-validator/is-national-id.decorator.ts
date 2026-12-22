@@ -15,7 +15,9 @@ export function IsNationalIdFa(args: {
       name: 'IsNationalIdFa',
       validator: {
         validate(value: unknown): boolean {
-          if (!value || typeof value !== 'string') return false;
+          if (!value || typeof value !== 'string' || !/^\d{10,11}$/.test(value)) {
+            return false;
+          }
 
           if (value.length === 11) {
             const chars = value.split('');
@@ -45,14 +47,14 @@ export function IsNationalIdFa(args: {
           return false;
         },
         defaultMessage(args) {
-          if (!args) return faMessage(FaMessageTranslate.IsNotEmpty, fieldName);
-          if (!args.value) {
+          if (!args || args.value === null || args.value === undefined || args.value === '') {
             return faMessage(FaMessageTranslate.IsNotEmpty, fieldName);
           }
-          if (typeof args.value === 'string') {
-            if (isNaN(Number(args.value))) {
-              return faMessage(FaMessageTranslate.IsNumberString, fieldName);
-            }
+          if (typeof args.value !== 'string') {
+            return faMessage(FaMessageTranslate.IsString, fieldName);
+          }
+          if (!/^\d+$/.test(args.value)) {
+            return faMessage(FaMessageTranslate.IsNumberString, fieldName);
           }
           if (args.value.length > 11 || args.value.length < 10) {
             return faMessage(FaMessageTranslate.Length, fieldName, 10, 11);
@@ -65,8 +67,8 @@ export function IsNationalIdFa(args: {
       },
     },
     {
-      context: { devKey, ...options?.context },
       ...options,
+      context: { devKey, ...options?.context },
     },
   );
 }

@@ -10,11 +10,11 @@ export function IsDateStringFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options } = args;
   return IsDateString(undefined, {
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.IsDateString,
       fieldName,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

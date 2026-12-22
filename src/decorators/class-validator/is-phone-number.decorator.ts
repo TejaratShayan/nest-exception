@@ -10,11 +10,11 @@ export function IsPhoneNumberFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options } = args;
   return IsPhoneNumber('IR', {
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.IsPhoneNumber,
       fieldName,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

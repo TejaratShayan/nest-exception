@@ -11,11 +11,11 @@ export function IsEnumFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options, enumObj } = args;
   return IsEnum(enumObj, {
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.IsEnum,
       fieldName,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

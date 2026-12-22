@@ -10,11 +10,11 @@ export function IsEmailFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options } = args;
   return IsEmail(undefined, {
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.IsEmail,
       fieldName,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

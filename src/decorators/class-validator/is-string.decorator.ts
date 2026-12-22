@@ -10,11 +10,11 @@ export function IsStringFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options } = args;
   return IsString({
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.IsString,
       fieldName,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

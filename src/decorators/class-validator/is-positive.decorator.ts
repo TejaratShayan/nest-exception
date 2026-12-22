@@ -10,11 +10,11 @@ export function IsPositiveFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options } = args;
   return IsPositive({
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.IsPositive,
       fieldName,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }

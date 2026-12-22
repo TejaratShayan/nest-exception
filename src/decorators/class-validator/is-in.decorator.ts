@@ -11,11 +11,11 @@ export function IsInFa(args: {
 }) {
   const { fieldName, devKey, customMessage, options, values } = args;
   return IsIn(values, {
-    message: faMessage(
+    ...options,
+    message: options?.message ?? faMessage(
       customMessage ? customMessage : FaMessageTranslate.IsIn,
       fieldName,
     ),
     context: { devKey, ...options?.context },
-    ...options,
   });
 }
